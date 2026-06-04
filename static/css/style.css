@@ -1,0 +1,183 @@
+/* ==========================================
+   SPENDIFY TRACKER - UNIVERSAL CUSTOM STYLE
+   ========================================== */
+
+body.index-page {
+    background: linear-gradient(rgba(244, 247, 251, 0.9), rgba(244, 247, 251, 0.9)), 
+                url('../bg.jpeg') no-repeat center center fixed;
+    background-size: cover;
+    min-height: 100vh;
+}
+
+body.login-page, body.register-page {
+    background: linear-gradient(rgba(17, 24, 39, 0.45), rgba(17, 24, 39, 0.45)),
+                url("../login-bg.jpg") no-repeat center center fixed;
+    background-size: cover;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.overlay {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-control, .form-select {
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    font-size: 15px;
+}
+
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+    border-color: #2563eb !important;
+}
+
+/* Base Light Mode Tables Colors */
+.table-responsive {
+    background: #ffffff !important;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.custom-tx-table {
+    background-color: #ffffff !important;
+}
+
+.custom-tx-table tbody tr, .custom-tx-table tbody td {
+    background-color: #ffffff !important;
+}
+
+.tx-title-cell, .summary-total-text { color: #111827 !important; }
+.tx-date-cell { color: #4b5563 !important; }
+.tx-cat-badge { background-color: #f3f4f6 !important; color: #1f2937 !important; }
+
+.glass-card, .login-card, .register-card {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    border-radius: 20px !important;
+    overflow: hidden !important;
+}
+
+.stat-card { transition: transform 0.2s ease; }
+.bg-success-light { background-color: rgba(25, 135, 84, 0.05) !important; }
+.bg-danger-light { background-color: rgba(220, 53, 69, 0.05) !important; }
+
+/* ==========================================
+   CORE LOGO ANIMATION INFRASTRUCTURE
+   ========================================== */
+
+.logo, .navbar img {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+    animation: spendifyBreathingPulse 3s infinite ease-in-out;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-block;
+}
+
+.navbar img {
+    width: 45px !important;
+    height: 45px !important;
+    animation: spendifyBreathingPulse 3.5s infinite ease-in-out; 
+}
+
+.logo:hover, .navbar img:hover {
+    transform: scale(1.16) rotate(8deg);
+    filter: drop-shadow(0 8px 20px rgba(37, 99, 235, 0.45));
+    cursor: pointer;
+}
+
+@keyframes spendifyBreathingPulse {
+    0% {
+        transform: scale(1);
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
+    }
+    50% {
+        transform: scale(1.05);
+        filter: drop-shadow(0 8px 16px rgba(20, 184, 166, 0.35)); 
+    }
+    100% {
+        transform: scale(1);
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
+    }
+}
+
+/* ==========================================
+   DARK MODE COMPATIBILITY OVERRIDES
+   ========================================== */
+body.dark-mode { color: #f3f4f6 !important; }
+
+body.dark-mode.index-page {
+    background: linear-gradient(rgba(17, 24, 39, 0.97), rgba(17, 24, 39, 0.97)), url('../bg.jpeg') no-repeat center center fixed !important;
+    background-size: cover !important;
+}
+
+body.dark-mode .glass-card, body.dark-mode .login-card, body.dark-mode .register-card {
+    background: rgba(31, 41, 55, 0.88) !important; border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark-mode label, body.dark-mode .form-label, body.dark-mode h2, body.dark-mode h3 {
+    color: #ffffff !important;
+}
+
+body.dark-mode .text-muted, body.dark-mode .text-secondary { color: #9ca3af !important; }
+
+body.dark-mode .form-control, body.dark-mode .form-select {
+    background-color: rgba(55, 65, 81, 0.85) !important; border-color: #4b5563 !important; color: #ffffff !important;
+}
+body.dark-mode .form-select option { background-color: #1f2937 !important; color: #ffffff !important; }
+
+/* 🎯 FIXED: Dark Mode Table Background Override (Forces individual TDs to turn dark) */
+body.dark-mode .table-responsive { 
+    background: #1f2937 !important; 
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body.dark-mode .custom-tx-table, 
+body.dark-mode .custom-tx-table tbody tr,
+body.dark-mode .custom-tx-table tbody td { 
+    background-color: #1f2937 !important; 
+}
+
+body.dark-mode .table-light th { 
+    background-color: #374151 !important; 
+    color: #ffffff !important; 
+    border-color: #4b5563 !important; 
+}
+
+/* 🎯 FIXED: Forces Text Colors to turn White inside Dark Mode Cells */
+body.dark-mode .custom-tx-table tbody td,
+body.dark-mode .custom-tx-table tbody td.tx-title-cell,
+body.dark-mode .custom-tx-table tbody .tx-title-cell,
+body.dark-mode .tx-title-cell,
+body.dark-mode .summary-total-text,
+body.dark-mode .mobile-title { 
+    color: #ffffff !important; 
+}
+
+body.dark-mode .tx-date-cell { color: #d1d5db !important; }
+body.dark-mode .tx-cat-badge { background-color: #374151 !important; color: #ffffff !important; border-color: #4b5563 !important; }
+
+body.dark-mode .bg-success-light { background-color: rgba(25, 135, 84, 0.12) !important; }
+body.dark-mode .bg-danger-light { background-color: rgba(220, 53, 69, 0.12) !important; }
+body.dark-mode .bg-success-subtle { background-color: rgba(25, 135, 84, 0.2) !important; color: #34d399 !important; }
+body.dark-mode .bg-danger-subtle { background-color: rgba(220, 53, 69, 0.2) !important; color: #f87171 !important; }
+
+/* --- MOBILE RESPONSIVE --- */
+@media (max-width: 767.98px) {
+    .container { padding-left: 14px; padding-right: 14px; }
+    body.login-page, body.register-page { overflow-y: auto; height: auto; min-height: 100vh; }
+    .overlay { height: auto; min-height: 100vh; padding: 25px 10px; }
+    .navbar .container { flex-direction: column; gap: 10px; text-align: center; }
+    .navbar .text-white { flex-direction: row; justify-content: center; width: 100%; gap: 10px; }
+    .form-control, .form-select { padding: 8px 12px; font-size: 14px; border-radius: 8px; }
+    .mobile-tx-card { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03); border: 1px solid rgba(0, 0, 0, 0.04); }
+}
