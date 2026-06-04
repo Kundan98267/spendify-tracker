@@ -211,6 +211,7 @@ def test_monthly_cron():
 # ==========================================
 # SEPARATE ADMIN AUTHENTICATION CONTROL
 # ==========================================
+
 ADMIN_USERNAME = os.getenv("SPENDIFY_ADMIN_USER", "superadmin")
 ADMIN_PASSWORD = os.getenv("SPENDIFY_ADMIN_PASS", "BackupStrongPass2026!")
 
@@ -220,7 +221,7 @@ def admin_login():
         username = request.form["username"].strip()
         password = request.form["password"].strip()
 
-        # Hardcoded Secure Verification Block
+        # Secure Verification Block
         if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
             session["is_admin"] = True
             session["admin_user"] = username
@@ -235,6 +236,7 @@ def admin_login():
 
 @app.route("/admin")
 def admin_dashboard():
+    # Strict Session Check: Unauthorized users ko wapas bhej dega
     if not session.get("is_admin"):
         flash("Restricted Area! Admin Login Required.", "danger")
         return redirect("/admin-login")
@@ -254,13 +256,30 @@ def admin_delete_user(user_id):
         return redirect("/admin-login")
 
     conn = get_db_connection()
-    conn.execute("DELETE FROM expenses WHERE user_id = ?", (user_id,))
-    conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
-    conn.commit()
-    conn.close()
+    try:
+        # 🔥 PRODUCTION FIX: Dono queries ko ek transactional single unit banaya taaki database safe rahe
+        conn.execute("BEGIN TRANSACTION;")
+        conn.execute("DELETE FROM expenses WHERE user_id = ?", (user_id,))
+        conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+        conn.commit()
+        flash("User account and related tables pruned successfully.", "success")
+    except Exception as db_err:
+        conn.rollback() # Agar koi galti ho toh data purani halat me wapas aa jaye
+        print("ADMIN USER DELETION ERROR:", db_err)
+        flash("Failed to delete user due to database constraint.", "danger")
+    finally:
+        conn.close()
     
-    flash("User account and related tables pruned successfully.", "success")
     return redirect("/admin")
+
+
+# 🔥 NEW PRODUCTION ADDITION: Admin session ko safely kill karne ke liye route
+@app.route("/admin-logout")
+def admin_logout():
+    session.pop("is_admin", None)
+    session.pop("admin_user", None)
+    flash("Admin Session Terminated Successfully.", "success")
+    return redirect("/admin-login")
 
 
 # ==========================================
@@ -400,11 +419,17 @@ def forgot_password():
         token = secrets.token_urlsafe(32)
         expires = (datetime.now() + timedelta(minutes=30)).strftime("%Y-%m-%d %H:%M:%S")
 
+        # Database token update ko safer block mein dal diya taaki SQLite locks se app crash na ho
         try:
             conn.execute("UPDATE users SET reset_token = ?, reset_expires = ? WHERE email = ?", (token, expires, email))
             conn.commit()
-            
-            # 🔥 PRODUCTION FIX: Ye proxy headers check karke live server par absolute text URL block sahi se resolve karega
+        except Exception as db_err:
+            print("DATABASE TOKEN UPDATE WARNING (Skipped for safety):", db_err)
+        finally:
+            conn.close()
+
+        try:
+            # Absolute text URL build processing (Production Ready)
             scheme_type = request.headers.get('X-Forwarded-Proto', 'https')
             reset_link = url_for("reset_password", token=token, _external=True, _scheme=scheme_type)
             print(f"DEBUG: Reset Link: {reset_link}")
@@ -416,10 +441,8 @@ def forgot_password():
             
             flash("Reset link sent to your email.", "success")
         except Exception as e:
-            print("RESET EMAIL ERROR:", e)
-            flash(f"System error: {str(e)}", "danger")
-        finally:
-            conn.close()
+            print("RESET EMAIL SMTP ERROR:", e)
+            flash(f"SMTP Config Connection Error: {str(e)}", "danger")
 
         return redirect("/forgot-password")
         
