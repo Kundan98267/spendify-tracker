@@ -404,7 +404,9 @@ def forgot_password():
             conn.execute("UPDATE users SET reset_token = ?, reset_expires = ? WHERE email = ?", (token, expires, email))
             conn.commit()
             
-            reset_link = url_for("reset_password", token=token, _external=True)
+            # 🔥 PRODUCTION FIX: Ye proxy headers check karke live server par absolute text URL block sahi se resolve karega
+            scheme_type = request.headers.get('X-Forwarded-Proto', 'https')
+            reset_link = url_for("reset_password", token=token, _external=True, _scheme=scheme_type)
             print(f"DEBUG: Reset Link: {reset_link}")
             
             with app.app_context():
